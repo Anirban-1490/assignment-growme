@@ -14,7 +14,7 @@ interface Pagination {
   next_url: string;
 }
 
-interface Art {
+export interface Art {
   id: number;
   api_model: string;
   api_link: string;

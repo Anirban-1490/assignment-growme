@@ -1,28 +1,18 @@
 import "./App.css";
 import { useArts } from "./hooks/use-arts";
-import { DataTable } from "primereact/datatable";
-import { Column } from "primereact/column";
-import { classNames } from "primereact/utils";
+
 import {
-  Paginator,
   PaginatorPageChangeEvent,
   PaginatorTemplate,
 } from "primereact/paginator";
+
+import { Table } from "./components/table";
+import { classNames } from "primereact/utils";
 import { useState } from "react";
-import { IArtsProps } from "./type";
 
 function App() {
-  const { arts, setPage } = useArts();
-  const [selection, setSelection] = useState<IArtsProps["data"] | null>(null);
+  const { arts, setPage, loading, page, setLoading } = useArts();
   const [first, setFirst] = useState<number>(0);
-  // const [rows, setRows] = useState<number>(12);
-
-  const onPageChange = (event: PaginatorPageChangeEvent) => {
-    setFirst(event.first);
-    // setRows(event.rows);
-
-    setPage(event.page + 1);
-  };
 
   const template: PaginatorTemplate = {
     layout: "PrevPageLink PageLinks NextPageLink ",
@@ -62,60 +52,20 @@ function App() {
       );
     },
   };
-
+  const onPageChange = (event: PaginatorPageChangeEvent) => {
+    setFirst(event.first);
+    setPage(event.page + 1);
+    setLoading(true);
+  };
   return (
-    <section
-      style={{
-        width: "100%",
-        height: "auto",
-        flexGrow: 1,
-      }}
-    >
-      {arts?.data && (
-        <div>
-          <DataTable
-            value={arts?.data}
-            rows={12}
-            selection={selection!}
-            // showGridlines
-            showSelectAll
-            selectionPageOnly
-            onSelectionChange={(ev) => {
-              setSelection(ev.value as IArtsProps["data"]);
-            }}
-            metaKeySelection={false}
-            selectionMode={"checkbox"}
-            tableStyle={{ minWidth: "100%" }}
-            size="large"
-            dataKey={"id"}
-          >
-            <Column
-              selectionMode="multiple"
-              headerStyle={{ width: "3rem" }}
-            ></Column>
-            <Column field="title" header="Title"></Column>
-            <Column field="place_of_origin" header="Place Of Origin"></Column>
-            <Column field="artist_title" header="Artist"></Column>
-            <Column field="inscriptions" header="Inscriptions"></Column>
-            <Column field="date_start" header="Start Date"></Column>
-            <Column field="date_end" header="End Date"></Column>
-          </DataTable>
-          <div>
-            {/* <span>Showing </span>
-            <Paginator /> */}
-            <Paginator
-              first={first}
-              rows={12}
-              totalRecords={arts.pagination.total}
-              // rowsPerPageOptions={[10, 20, 30]}
-              template={template}
-              // currentPageReportTemplate="{currentPage}"
-              onPageChange={onPageChange}
-            />
-          </div>
-        </div>
-      )}
-    </section>
+    <Table
+      first={first}
+      template={template}
+      loading={loading}
+      arts={arts}
+      page={page}
+      onPageChange={onPageChange}
+    />
   );
 }
 

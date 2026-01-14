@@ -1,9 +1,10 @@
 import { IArtsProps } from "../type";
 
-export async function fetchArts(page = 1) {
+export async function fetchArts(signal: AbortSignal, page = 1) {
   try {
     const response = await fetch(
-      `https://api.artic.edu/api/v1/artworks?page=${page}`
+      `https://api.artic.edu/api/v1/artworks?page=${page}`,
+      { signal }
     );
     if (!response.ok) {
       throw new Error();
